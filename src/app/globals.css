@@ -4,11 +4,21 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* -----------------------------------------------------------------------------
+   Wise UI — design tokens (Primitives + Light/Dark semantics from Figma export)
+   Sources: Wise UI Primitives.json, Light.tokens.json, Dark.tokens.json
+   ShadCN aliases (--background, --primary, …) map onto Wise semantics so existing
+   components inherit the system without one-off hex in TSX.
+   ----------------------------------------------------------------------------- */
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --color-link: var(--link);
+  --color-link-hover: var(--link-hover);
+  --color-link-visited: var(--link-visited);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -26,6 +36,7 @@
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -47,92 +58,227 @@
   --radius-4xl: calc(var(--radius) + 16px);
 }
 
-/* ==========================================================================
-   DESIGNER NOTE: Theme variables (light mode)
-   All colours use HEX so you can copy values from Figma and paste here.
-   Key variables:
-   — --background / --foreground: page background and text
-   — --primary / --primary-foreground: primary buttons, links, badges (e.g. Wise green)
-   — --secondary, --muted, --accent: secondary UI surfaces
-   — --border, --input, --ring: borders and focus rings
-   — --radius: default border radius (buttons, cards, inputs)
-   — --sidebar-*: sidebar-specific colours
-   ========================================================================== */
+/* —— Primitives: palette (absolute hex / alpha — shared across modes) —— */
 :root {
-  --radius: 0.625rem;
-  --background: #ffffff;
-  --foreground: #252525;
-  --card: #ffffff;
-  --card-foreground: #252525;
-  --popover: #ffffff;
-  --popover-foreground: #252525;
-  --primary: #343434;
-  --primary-foreground: #fafafa;
-  --secondary: #f5f5f5;
-  --secondary-foreground: #343434;
-  --muted: #f5f5f5;
-  --muted-foreground: #737373;
-  --accent: #f5f5f5;
-  --accent-foreground: #343434;
-  --destructive: #dc2626;
-  --border: #e5e5e5;
-  --input: #e5e5e5;
-  --ring: #a3a3a3;
-  --chart-1: #e07c2e;
-  --chart-2: #2a9d8f;
-  --chart-3: #3d5a80;
-  --chart-4: #e9c46a;
-  --chart-5: #e76f51;
-  --sidebar: #fafafa;
-  --sidebar-foreground: #252525;
-  --sidebar-primary: #343434;
-  --sidebar-primary-foreground: #fafafa;
-  --sidebar-accent: #f5f5f5;
-  --sidebar-accent-foreground: #343434;
-  --sidebar-border: #e5e5e5;
-  --sidebar-ring: #a3a3a3;
+  /* Gray */
+  --wise-gray-50: #ffffff;
+  --wise-gray-100: #f6f7f4;
+  --wise-gray-200: #ecede8;
+  --wise-gray-300: #d7d8d2;
+  --wise-gray-400: #b7b9b4;
+  --wise-gray-500: #8a8d88;
+  --wise-gray-600: #5a5e58;
+  --wise-gray-650: #464745;
+  --wise-gray-700: #2f322d;
+  --wise-gray-800: #161815;
+  --wise-gray-900: #0b0c0a;
+
+  /* Bright green */
+  --wise-bright-green-100: #d6f9ce;
+  --wise-bright-green-200: #c0f4b6;
+  --wise-bright-green-300: #adef9d;
+  --wise-bright-green-400: #acff98;
+  --wise-bright-green-450: #b3ec8f;
+  --wise-bright-green-500: #9ee770;
+  --wise-bright-green-600: #81e143;
+  --wise-bright-green-700: #66cf21;
+  --wise-bright-green-750: #8dce64;
+  --wise-bright-green-800: #00b800;
+  --wise-bright-green-900: #008f00;
+
+  /* Forest green */
+  --wise-forest-green-100: #e7fbdb;
+  --wise-forest-green-200: #dce6d9;
+  --wise-forest-green-300: #b8d6ba;
+  --wise-forest-green-400: #2d6601;
+  --wise-forest-green-500: #224d00;
+  --wise-forest-green-600: #163300;
+  --wise-forest-green-700: #002a00;
+  --wise-forest-green-800: #083400;
+  --wise-forest-green-900: #0f2400;
+
+  /* Red */
+  --wise-red-100: #fae9ea;
+  --wise-red-200: #ffd1d3;
+  --wise-red-300: #ffbdbf;
+  --wise-red-400: #ffa8ae;
+  --wise-red-500: #cb2730;
+  --wise-red-600: #b7232c;
+  --wise-red-700: #a82127;
+  --wise-red-800: #70151a;
+
+  /* Yellow */
+  --wise-yellow-100: #fff7cc;
+  --wise-yellow-300: #ffe866;
+  --wise-yellow-500: #ffd400;
+  --wise-yellow-700: #b39200;
+  --wise-yellow-900: #4a3d00;
+
+  /* Accent ramps (charts / illustration) */
+  --wise-blue-500: #2cb1ff;
+  --wise-purple-500: #8f52ff;
+  --wise-orange-500: #ff7a1a;
+
+  /* Overlay & shadow bases */
+  --wise-base-shadow: 11 12 10;
+
+  /* Space scale — primitives.dimension-* (px) */
+  --wise-space-0: 0px;
+  --wise-space-0-5: 2px;
+  --wise-space-1: 4px;
+  --wise-space-2: 8px;
+  --wise-space-3: 12px;
+  --wise-space-4: 16px;
+  --wise-space-5: 20px;
+  --wise-space-6: 24px;
+  --wise-space-8: 32px;
+  --wise-space-10: 40px;
 }
 
-/* DESIGNER: Dark mode — add class "dark" to <html> to enable; these vars override :root in dark mode */
+/* —— Light mode semantics —— */
+:root {
+  --radius: 0.5rem; /* dimension-2 → 8px */
+
+  /* Surfaces */
+  --background: var(--wise-gray-50); /* surface.screen */
+  --foreground: var(--wise-gray-900); /* text.neutral.bold */
+  --card: var(--wise-gray-50); /* surface.elevated */
+  --card-foreground: var(--wise-gray-900);
+  --popover: var(--wise-gray-50); /* surface.floating */
+  --popover-foreground: var(--wise-gray-900);
+
+  /* Brand fills (background.brand.bold) — lime + forest label */
+  --primary: var(--wise-bright-green-500);
+  --primary-foreground: var(--wise-forest-green-600); /* on-brand text */
+  --primary-hover: var(--wise-bright-green-600);
+  --primary-pressed: var(--wise-bright-green-700);
+
+  /* Secondary / muted (neutral.subtle + bold) */
+  --secondary: var(--wise-gray-200); /* neutral.bold.default */
+  --secondary-foreground: var(--wise-gray-900);
+  --muted: var(--wise-gray-100);
+  --muted-foreground: var(--wise-gray-600); /* text.neutral.subtle */
+
+  --accent: var(--wise-gray-200); /* neutral.bold.default — hover chrome */
+  --accent-foreground: var(--wise-gray-900);
+
+  /* Destructive */
+  --destructive: var(--wise-red-500);
+  --destructive-foreground: #ffffff;
+  --destructive-hover: var(--wise-red-600);
+  --destructive-pressed: var(--wise-red-700);
+
+  /* Borders & fields */
+  --border: var(--wise-gray-300); /* border.neutral.subtle.default */
+  --input: var(--wise-gray-300);
+  --ring: var(--wise-forest-green-600); /* focus.brand.bold */
+
+  /* Text links (semantic.link.brand — forest, not lime) */
+  --link: var(--wise-forest-green-600);
+  --link-hover: var(--wise-forest-green-700);
+  --link-visited: var(--wise-forest-green-800);
+
+  /* Sidebar */
+  --sidebar: var(--wise-gray-100);
+  --sidebar-foreground: var(--wise-gray-900);
+  --sidebar-primary: var(--wise-bright-green-500);
+  --sidebar-primary-foreground: var(--wise-forest-green-600);
+  --sidebar-accent: var(--wise-gray-200);
+  --sidebar-accent-foreground: var(--wise-gray-900);
+  --sidebar-border: var(--wise-gray-300);
+  --sidebar-ring: var(--wise-forest-green-600);
+
+  /* Charts */
+  --chart-1: var(--wise-bright-green-500);
+  --chart-2: var(--wise-blue-500);
+  --chart-3: var(--wise-yellow-500);
+  --chart-4: var(--wise-red-500);
+  --chart-5: var(--wise-purple-500);
+
+  /* Shadows (semantic.shadow.* → rgba using gray-900 hue) */
+  --shadow-color: rgb(var(--wise-base-shadow) / 0.06);
+  --shadow-elevation: rgb(var(--wise-base-shadow) / 0.1);
+  --shadow-modal: rgb(var(--wise-base-shadow) / 0.16);
+
+  /* Overlays */
+  --overlay-subtle: rgb(0 0 0 / 0.15);
+  --overlay-bold: rgb(0 0 0 / 0.45);
+}
+
+/* —— Dark mode semantics —— */
 .dark {
-  --background: #252525;
-  --foreground: #fafafa;
-  --card: #343434;
-  --card-foreground: #fafafa;
-  --popover: #343434;
-  --popover-foreground: #fafafa;
-  --primary: #ebebeb;
-  --primary-foreground: #252525;
-  --secondary: #454545;
-  --secondary-foreground: #fafafa;
-  --muted: #454545;
-  --muted-foreground: #a3a3a3;
-  --accent: #454545;
-  --accent-foreground: #fafafa;
-  --destructive: #ef4444;
-  --border: rgba(255, 255, 255, 0.1);
-  --input: rgba(255, 255, 255, 0.15);
-  --ring: #737373;
-  --chart-1: #6366f1;
-  --chart-2: #2dd4bf;
-  --chart-3: #e9c46a;
-  --chart-4: #a78bfa;
-  --chart-5: #f87171;
-  --sidebar: #252525;
-  --sidebar-foreground: #fafafa;
-  --sidebar-primary: #6366f1;
-  --sidebar-primary-foreground: #fafafa;
-  --sidebar-accent: #454545;
-  --sidebar-accent-foreground: #fafafa;
-  --sidebar-border: rgba(255, 255, 255, 0.1);
-  --sidebar-ring: #737373;
+  --background: var(--wise-gray-900);
+  --foreground: var(--wise-gray-50);
+  --card: var(--wise-gray-800);
+  --card-foreground: var(--wise-gray-50);
+  --popover: var(--wise-gray-700);
+  --popover-foreground: var(--wise-gray-50);
+
+  --primary: var(--wise-bright-green-500);
+  --primary-foreground: var(--wise-forest-green-600);
+  --primary-hover: var(--wise-bright-green-600);
+  --primary-pressed: var(--wise-bright-green-700);
+
+  --secondary: var(--wise-gray-700);
+  --secondary-foreground: var(--wise-gray-50);
+  --muted: var(--wise-gray-800);
+  --muted-foreground: var(--wise-gray-300);
+
+  --accent: var(--wise-gray-700);
+  --accent-foreground: var(--wise-gray-50);
+
+  --destructive: var(--wise-red-500);
+  --destructive-foreground: #ffffff;
+  --destructive-hover: var(--wise-red-600);
+  --destructive-pressed: var(--wise-red-700);
+
+  --border: var(--wise-gray-600);
+  --input: var(--wise-gray-600);
+  --ring: var(--wise-bright-green-500); /* focus.brand.bold */
+
+  --link: var(--wise-bright-green-500);
+  --link-hover: var(--wise-bright-green-600);
+  --link-visited: var(--wise-bright-green-700);
+
+  --sidebar: var(--wise-gray-800);
+  --sidebar-foreground: var(--wise-gray-50);
+  --sidebar-primary: var(--wise-bright-green-500);
+  --sidebar-primary-foreground: var(--wise-gray-900);
+  --sidebar-accent: var(--wise-gray-700);
+  --sidebar-accent-foreground: var(--wise-gray-50);
+  --sidebar-border: var(--wise-gray-600);
+  --sidebar-ring: var(--wise-bright-green-500);
+
+  --chart-1: var(--wise-bright-green-500);
+  --chart-2: var(--wise-blue-500);
+  --chart-3: var(--wise-yellow-500);
+  --chart-4: var(--wise-red-400);
+  --chart-5: var(--wise-purple-500);
+
+  --shadow-color: rgb(var(--wise-base-shadow) / 0.04);
+  --shadow-elevation: rgb(var(--wise-base-shadow) / 0.06);
+  --shadow-modal: rgb(var(--wise-base-shadow) / 0.1);
+
+  --overlay-subtle: rgb(0 0 0 / 0.45);
+  --overlay-bold: rgb(0 0 0 / 0.6);
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+
   body {
     @apply bg-background text-foreground;
+  }
+
+  ::selection {
+    background-color: rgb(97 236 64 / 0.2);
+    color: var(--wise-forest-green-600);
+  }
+
+  .dark ::selection {
+    background-color: rgb(97 236 64 / 0.3);
+    color: var(--wise-gray-900);
   }
 }
